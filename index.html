@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>পাবনা ইফতার ট্র্যাকার ২০২৬</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --primary-gold: #f59e0b;
+            --primary-gold-hover: #d97706;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+            --accent-green: #10b981;
+            --danger-red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', 'Hind Siliguri', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(to right, #064e3b, #065f46);
+            padding: 3rem 1rem 2rem;
+            text-align: center;
+            position: relative;
+            border-bottom: 4px solid var(--primary-gold);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        header::before {
+            content: '\f186';
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.1);
+            transform: rotate(-20deg);
+        }
+
+        h1 {
+            font-family: 'Hind Siliguri', 'Amiri', serif;
+            font-size: 2.8rem;
+            color: var(--primary-gold);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 0.5rem;
+            line-height: 1.2;
+        }
+
+        .subtitle { 
+            font-size: 1.4rem; 
+            color: #d1fae5; 
+            letter-spacing: 1px; 
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 2rem;
+        }
+
+        /* Form Section */
+        .form-container {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            height: fit-content;
+        }
+
+        h2 {
+            font-family: 'Hind Siliguri', 'Amiri', serif;
+            color: var(--primary-gold);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .form-group { margin-bottom: 1.2rem; }
+
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text-dim); font-size: 0.9rem; }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .map-picker-btn {
+            background: #334155;
+            color: white;
+            border: 1px dashed #64748b;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        .map-picker-btn:hover { background: #475569; border-color: var(--primary-gold); color: var(--primary-gold); }
+
+        .coord-display { margin-top: 8px; font-size: 0.8rem; color: var(--accent-green); height: 1.2em; }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--primary-gold), var(--primary-gold-hover));
+            color: #fff;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 1rem;
+            box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);
+            transition: transform 0.2s;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(245, 158, 11, 0.4); }
+
+        /* --- Search Section --- */
+        .search-section { margin-bottom: 1.5rem; position: relative; }
+
+        .search-input-wrapper { position: relative; }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-gold);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            background: var(--bg-card);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+        }
+
+        /* List / Card Styling */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .card:hover { transform: translateY(-3px); border-color: rgba(245, 158, 11, 0.3); }
+
+        .card-body { padding: 1.5rem; }
+
+        .card-title { 
+            font-family: 'Hind Siliguri', 'Amiri', serif; 
+            font-size: 1.5rem; 
+            color: var(--text-light); 
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap; 
+        }
+
+        /* Special Star Animation */
+        .special-star {
+            color: gold;
+            font-size: 1.4rem;
+            margin-left: 10px;
+            animation: pulse-gold 2s infinite;
+            filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.6));
+        }
+
+        @keyframes pulse-gold {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-gold);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: rgba(245, 158, 11, 0.1);
+            width: fit-content;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .card-address { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; gap: 10px; }
+        
+        .card-food {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .card-food i { color: var(--accent-green); }
+
+        .card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #334155;
+            padding-top: 1rem;
+        }
+
+        .vote-group { display: flex; gap: 15px; }
+
+        .vote-btn {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .vote-btn:hover.true { color: var(--accent-green); }
+        .vote-btn:hover.false { color: var(--danger-red); }
+
+        .btn-directions {
+            background-color: #4285F4;
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        
+        .btn-directions:hover { background-color: #3367d6; }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: color 0.2s;
+        }
+
+        .btn-delete:hover { color: var(--danger-red); }
+
+        .map-embed { width: 100%; height: 100%; min-height: 150px; border: none; background: #000; }
+
+        /* Footer */
+        footer {
+            background: #020617;
+            border-top: 1px solid #1e293b;
+            padding: 1rem;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .footer-content { font-size: 0.75rem; color: #64748b; line-height: 1.4; }
+        .footer-highlight { color: var(--primary-gold); font-weight: 600; display: block; margin-bottom: 2px; }
+
+        /* Modals */
+        dialog {
+            background: transparent;
+            border: none;
+            width: 90vw;
+            height: 80vh;
+            max-width: 800px;
+            margin: auto;
+        }
+        
+        dialog.small-modal { height: auto; max-width: 400px; }
+        
+        dialog::backdrop { background: rgba(0, 0, 0, 0.8); }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--primary-gold);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 { color: var(--primary-gold); font-family: 'Hind Siliguri', 'Amiri', serif; font-size: 1.5rem; }
+
+        .btn-close {
+            background: var(--danger-red);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Map Picker Specifics */
+        #picker-map {
+            flex: 1;
+            width: 100%;
+            height: 60vh;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .btn-confirm {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            main { grid-template-columns: 1fr; }
+            .card { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; }
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            color: var(--primary-gold);
+            border: 1px solid var(--primary-gold);
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 2000;
+        }
+        .toast.show { transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>পাবনা ইফতার ট্র্যাকার ২০২৬</h1>
+        <div class="subtitle">পাবনা বাংলাদেশ</div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Input Section -->
+        <section>
+            <div class="form-container">
+                <h2>Add Iftar Mahfil</h2>
+                <form id="iftarForm">
+                    <div class="form-group">
+                        <label>Mosque / Madrasa Name</label>
+                        <input type="text" id="name" placeholder="e.g. Pabna Central Jame Masjid" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="address" rows="2" placeholder="Detailed address..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="datetime-local" id="date" required>
+                    </div>
+
+                    <!-- NEW: Food Items Input -->
+                    <div class="form-group">
+                        <label>Food Items (Special: Biriyani/বিরিয়ানী)</label>
+                        <input type="text" id="food" placeholder="e.g. Biriyani, Dates, Water..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <button type="button" class="map-picker-btn" onclick="openMapPicker()">
+                            <i class="fa-solid fa-map-location-dot"></i> Select Location on Map
+                        </button>
+                        <div id="coordDisplay" class="coord-display"></div>
+                        <input type="hidden" id="lat" required>
+                        <input type="hidden" id="lng" required>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-plus"></i> Publish Information
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- List Section -->
+        <section>
+            <!-- Search Bar -->
+            <div class="search-section">
+                <div class="search-input-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search mosque name or address...">
+                </div>
+            </div>
+
+            <div id="listContainer">
+                <!-- Items injected here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <span class="footer-highlight">All Right reserved by MD SHIMUL BISHWAS</span>
+            <span>BSc in DS (American International University-Bangladesh)</span>
+        </div>
+    </footer>
+
+    <!-- Map Picker Modal -->
+    <dialog id="mapDialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Select Location</h3>
+                <button class="btn-close" onclick="closeMapPicker()">X</button>
+            </div>
+            <div id="picker-map"></div>
+            <button class="btn-confirm" onclick="confirmLocation()">Confirm Selected Location</button>
+        </div>
+    </dialog>
+
+    <!-- Delete Password Modal -->
+    <dialog id="deleteDialog" class="small-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color:var(--danger-red);">Delete Schedule</h3>
+                <button class="btn-close" onclick="closeDeleteModal()">X</button>
+            </div>
+            <p style="margin-bottom: 1rem; color: #cbd5e1;">Enter password to delete this schedule:</p>
+            <div class="form-group">
+                <input type="password" id="deletePassword" placeholder="Enter Password" style="border-color: var(--danger-red);">
+            </div>
+            <button class="btn-confirm" style="background: var(--danger-red);" onclick="verifyDelete()">Delete</button>
+        </div>
+    </dialog>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Action Successful</div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <script>
+        // --- 1. Security: Disable Right Click ---
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // --- 2. Data Management ---
+        const STORAGE_KEY = 'pabnaIftarData_v4';
+        let iftarData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        
+        // Pabna Coordinates
+        const PABNA_COORDS = [24.0, 89.2];
+        let mapPicker = null;
+        let currentMarker = null;
+        let itemToDeleteId = null;
+
+        // --- 3. DOM Elements ---
+        const form = document.getElementById('iftarForm');
+        const listContainer = document.getElementById('listContainer');
+        const mapDialog = document.getElementById('mapDialog');
+        const deleteDialog = document.getElementById('deleteDialog');
+        const coordDisplay = document.getElementById('coordDisplay');
+        const latInput = document.getElementById('lat');
+        const lngInput = document.getElementById('lng');
+        const searchInput = document.getElementById('searchInput');
+        const toast = document.getElementById('toast');
+
+        // --- 4. Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+        });
+
+        // --- 5. Map Picker Logic ---
+        function openMapPicker() {
+            mapDialog.showModal();
+            if (!mapPicker) {
+                mapPicker = L.map('picker-map').setView(PABNA_COORDS, 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(mapPicker);
+
+                mapPicker.on('click', function(e) {
+                    const { lat, lng } = e.latlng;
+                    if (currentMarker) mapPicker.removeLayer(currentMarker);
+                    currentMarker = L.marker([lat, lng]).addTo(mapPicker);
+                    mapPicker.panTo([lat, lng]);
+                });
+            } else {
+                setTimeout(() => { mapPicker.invalidateSize(); }, 100);
+            }
+        }
+
+        function closeMapPicker() { mapDialog.close(); }
+
+        function confirmLocation() {
+            if (currentMarker) {
+                const { lat, lng } = currentMarker.getLatLng();
+                latInput.value = lat;
+                lngInput.value = lng;
+                coordDisplay.innerHTML = `<i class="fa-solid fa-check-circle"></i> Location Selected: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+                coordDisplay.style.color = 'var(--accent-green)';
+                closeMapPicker();
+            } else {
+                showToast("Please click on the map to select a location first!", "error");
+            }
+        }
+
+        // --- 6. Search Logic ---
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filteredData = iftarData.filter(item => 
+                item.name.toLowerCase().includes(term) || 
+                item.address.toLowerCase().includes(term) ||
+                item.food.toLowerCase().includes(term) // Added search for food
+            );
+            renderList(filteredData);
+        });
+
+        // --- 7. Form Handling ---
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!latInput.value || !lngInput.value) {
+                showToast("Please select a location on the map!", "error");
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now(),
+                name: document.getElementById('name').value,
+                address: document.getElementById('address').value,
+                date: document.getElementById('date').value,
+                food: document.getElementById('food').value, // Capture Food Input
+                lat: parseFloat(latInput.value),
+                lng: parseFloat(lngInput.value),
+                votesTrue: 0,
+                votesFalse: 0
+            };
+
+            iftarData.push(newEntry);
+            saveData();
+            searchInput.value = ''; 
+            renderList(); 
+            form.reset();
+            coordDisplay.innerHTML = '';
+            latInput.value = '';
+            lngInput.value = '';
+            showToast("Iftar Mahfil Added Successfully!");
+        });
+
+        // --- 8. Rendering ---
+        function renderList(dataToRender = iftarData) {
+            listContainer.innerHTML = '';
+            if (dataToRender.length === 0) {
+                listContainer.innerHTML = `
+                <div style="text-align:center; padding: 3rem; color: var(--text-dim); background:var(--bg-card); border-radius:12px;">
+                    <i class="fa-solid fa-moon" style="font-size: 3rem; margin-bottom:1rem; opacity:0.3;"></i>
+                    <p>No schedules found.</p>
+                </div>`;
+                return;
+            }
+
+            dataToRender.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            dataToRender.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+
+                const dateObj = new Date(item.date);
+                const dateStr = dateObj.toLocaleDateString('en-BD', { weekday: 'short', month: 'short', day: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString('en-BD', { hour: '2-digit', minute: '2-digit' });
+
+                // Check for Biriyani (English or Bengali)
+                const isBiriyani = item.food.toLowerCase().includes('biriyani') || item.food.includes('বিরিয়ানী');
+                const starHtml = isBiriyani ? '<i class="fa-solid fa-star special-star" title="Special: Biriyani Available"></i>' : '';
+
+                const mapUrl = `https://maps.google.com/maps?q=${item.lat},${item.lng}&z=15&output=embed`;
+                const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`;
+
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h3 class="card-title">${item.name} ${starHtml}</h3>
+                        <div class="card-meta">
+                            <i class="fa-regular fa-clock"></i> ${dateStr} at ${timeStr}
+                        </div>
+                        <div class="card-food">
+                            <i class="fa-solid fa-utensils"></i>
+                            <span>${item.food}</span>
+                        </div>
+                        <div class="card-address">
+                            <i class="fa-solid fa-location-dot" style="margin-top:4px;"></i>
+                            <span>${item.address}</span>
+                        </div>
+                        
+                        <div class="card-actions">
+                            <div class="vote-group">
+                                <button class="vote-btn true" onclick="vote(${item.id}, true)">
+                                    <i class="fa-regular fa-thumbs-up"></i> <span>${item.votesTrue}</span>
+                                </button>
+                                <button class="vote-btn false" onclick="vote(${item.id}, false)">
+                                    <i class="fa-regular fa-thumbs-down"></i> <span>${item.votesFalse}</span>
+                                </button>
+                                <button class="btn-delete" onclick="initiateDelete(${item.id})" title="Delete Schedule">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                            <a href="${dirUrl}" target="_blank" class="btn-directions">
+                                <i class="fa-solid fa-diamond-turn-right"></i> Directions
+                            </a>
+                        </div>
+                    </div>
+                    <div class="map-wrapper">
+                        <iframe class="map-embed" src="${mapUrl}" loading="lazy"></iframe>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+
+        function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(iftarData)); }
+
+        // --- 9. Voting System ---
+        window.vote = function(id, isTrue) {
+            const index = iftarData.findIndex(i => i.id === id);
+            if (index !== -1) {
+                if (isTrue) {
+                    iftarData[index].votesTrue++;
+                    showToast("Marked as Correct");
+                } else {
+                    iftarData[index].votesFalse++;
+                    showToast("Marked as Incorrect", "error");
+                }
+                saveData();
+                const term = searchInput.value.toLowerCase();
+                const currentList = term ? iftarData.filter(i => i.name.toLowerCase().includes(term) || i.address.toLowerCase().includes(term) || i.food.toLowerCase().includes(term)) : iftarData;
+                renderList(currentList);
+            }
+        };
+
+        // --- 10. Secure Delete System ---
+        window.initiateDelete = function(id) {
+            itemToDeleteId = id;
+            document.getElementById('deletePassword').value = '';
+            deleteDialog.showModal();
+        };
+
+        window.closeDeleteModal = function() {
+            deleteDialog.close();
+            itemToDeleteId = null;
+        };
+
+        window.verifyDelete = function() {
+            const pwd = document.getElementById('deletePassword').value;
+            if (pwd === '97password97') {
+                const index = iftarData.findIndex(i => i.id === itemToDeleteId);
+                if (index !== -1) {
+                    iftarData.splice(index, 1);
+                    saveData();
+                    showToast("Schedule Deleted Successfully");
+                    const term = searchInput.value.toLowerCase();
+                    const currentList = term ? iftarData.filter(i => i.name.toLowerCase().includes(term) || i.address.toLowerCase().includes(term) || i.food.toLowerCase().includes(term)) : iftarData;
+                    renderList(currentList);
+                    closeDeleteModal();
+                }
+            } else {
+                showToast("Incorrect Password!", "error");
+                document.getElementById('deletePassword').value = '';
+            }
+        };
+
+        // --- 11. Utilities ---
+        function showToast(msg, type = 'success') {
+            toast.textContent = msg;
+            toast.style.borderColor = type === 'error' ? 'var(--danger-red)' : 'var(--accent-green)';
+            toast.style.color = type === 'error' ? 'var(--danger-red)' : 'var(--accent-green)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+    </script>
+</body>
+</html>
